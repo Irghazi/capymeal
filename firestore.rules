@@ -1,0 +1,82 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Public app update metadata (`app_config/android`) readable by app client.
+    match /app_config/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Master reference collections: readable by signed-in users, write-protected.
+    match /health_constraints/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /diet_patterns/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /saw_criteria/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /food_items/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    match /curated_recipes/{docId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // User-scoped profile and subcollections (strict owner-only access).
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /saw_evaluations/{evalId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /daily_summaries/{dateId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /food_logs/{logId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /cheat_recovery_plans/{planId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /saved_recipes/{recipeId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /chat_sessions/{sessionId} {
+        allow read, write: if isOwner(uid);
+
+        match /messages/{msgId} {
+          allow read, write: if isOwner(uid);
+        }
+      }
+
+      match /weekly_progress/{weekId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+  }
+}
