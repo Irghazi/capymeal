@@ -86,7 +86,7 @@ class _KapiChatScreenState extends State<KapiChatScreen> {
     });
   }
 
-  Future<void> _sendMessage(String text) async {
+  Future<void> _sendMessage(String text, {bool playClickSound = false}) async {
     final clean = text.trim();
     final profile = widget.sessionController.profile;
     final summary = widget.trackerController.summary;
@@ -94,9 +94,11 @@ class _KapiChatScreenState extends State<KapiChatScreen> {
       return;
     }
 
-    _sfx.playClick();
+    if (playClickSound) _sfx.playClick();
     _inputCtrl.clear();
 
+    // Snapshot conversation history BEFORE appending userMsg to avoid sending duplicates.
+    final historyBeforeSend = List<ChatMessage>.of(_messages);
     final userMsg = ChatMessage(
       id: 'msg_${_uuid.v4().substring(0, 8)}',
       sessionId: _sessionId,
@@ -118,7 +120,7 @@ class _KapiChatScreenState extends State<KapiChatScreen> {
       profile: profile,
       summary: summary,
       activePatternName: pattern.shortName,
-      history: _messages,
+      history: historyBeforeSend,
       userMessage: clean,
     );
 
@@ -436,7 +438,8 @@ class _KapiChatScreenState extends State<KapiChatScreen> {
                             child: TextField(
                               controller: _inputCtrl,
                               textInputAction: TextInputAction.send,
-                              onSubmitted: _sendMessage,
+                              onSubmitted: (v) =>
+                                  _sendMessage(v, playClickSound: true),
                               style: const TextStyle(
                                 fontSize: 14,
                                 color: CapyColors.primaryForest,
@@ -456,19 +459,22 @@ class _KapiChatScreenState extends State<KapiChatScreen> {
                         Semantics(
                           button: true,
                           label: 'Kirim pesan',
-                          child: GestureDetector(
+                          child: ClayPressable(
+                            soundService: _sfx,
+                            pressedScale: 0.9,
+                            pressedTranslateY: 2.0,
                             onTap: () => _sendMessage(_inputCtrl.text),
-                            child: Container(
+                            builder: (_, pressed) => Container(
                               width: 48,
                               height: 48,
                               decoration: BoxDecoration(
                                 color: CapyColors.primaryForest,
                                 borderRadius: BorderRadius.circular(18),
-                                boxShadow: const [
+                                boxShadow: [
                                   BoxShadow(
-                                    color: Color(0x33314C3B),
-                                    offset: Offset(0, 6),
-                                    blurRadius: 12,
+                                    color: const Color(0x33314C3B),
+                                    offset: Offset(0, pressed ? 1 : 6),
+                                    blurRadius: pressed ? 4 : 12,
                                   ),
                                 ],
                               ),

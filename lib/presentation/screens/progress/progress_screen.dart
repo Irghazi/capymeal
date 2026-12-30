@@ -216,16 +216,18 @@ class _ProgressScreenState extends State<ProgressScreen> {
             // Header: < + Progress + 7/30 Hari toggle
             Row(
               children: [
-                GestureDetector(
-                  onTap: () {
-                    _sfx.playClick();
-                    widget.onBack();
-                  },
-                  child: Container(
+                ClayPressable(
+                  soundService: _sfx,
+                  pressedScale: 0.9,
+                  pressedTranslateY: 2.0,
+                  onTap: widget.onBack,
+                  builder: (_, pressed) => Container(
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: CapyColors.surfaceRaised,
+                      color: pressed
+                          ? CapyColors.borderHairline
+                          : CapyColors.surfaceRaised,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: const Color(0xCCFFFFFF)),
                     ),

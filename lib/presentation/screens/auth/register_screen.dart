@@ -406,16 +406,18 @@ class _ClayBackButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Kembali',
-      child: GestureDetector(
-        onTap: () {
-          soundService.playClick();
-          onTap();
-        },
-        child: Container(
+      child: ClayPressable(
+        soundService: soundService,
+        pressedScale: 0.9,
+        pressedTranslateY: 2.0,
+        onTap: onTap,
+        builder: (_, pressed) => Container(
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: CapyColors.surfaceRaised,
+            color: pressed
+                ? CapyColors.borderHairline
+                : CapyColors.surfaceRaised,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: const Color(0xCCFFFFFF)),
           ),

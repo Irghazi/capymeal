@@ -1182,23 +1182,23 @@ class _ClayIconButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: semanticLabel,
-      child: GestureDetector(
-        onTap: () {
-          soundService.playClick();
-          onTap();
-        },
-        child: Container(
+      child: ClayPressable(
+        soundService: soundService,
+        pressedScale: 0.9,
+        pressedTranslateY: 2.0,
+        onTap: onTap,
+        builder: (_, pressed) => Container(
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: CapyColors.surfaceCard,
+            color: pressed ? CapyColors.surfaceRaised : CapyColors.surfaceCard,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: const Color(0xCCFFFFFF)),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
-                color: Color(0x18314C3B),
-                offset: Offset(0, 6),
-                blurRadius: 12,
+                color: const Color(0x18314C3B),
+                offset: Offset(0, pressed ? 1 : 6),
+                blurRadius: pressed ? 4 : 12,
               ),
             ],
           ),
@@ -1227,16 +1227,16 @@ class _StepperMiniButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        soundService.playClick();
-        onTap();
-      },
-      child: Container(
+    return ClayPressable(
+      soundService: soundService,
+      pressedScale: 0.88,
+      pressedTranslateY: 1.5,
+      onTap: onTap,
+      builder: (_, pressed) => Container(
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: CapyColors.surfaceCard,
+          color: pressed ? CapyColors.surfaceRaised : CapyColors.surfaceCard,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: CapyColors.borderHairline),
         ),

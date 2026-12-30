@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart' as fb;
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
@@ -249,12 +251,25 @@ class LocalAuthRepository implements AuthRepository {
   }
 }
 
-/// Production Firebase Authentication repository (Email/Password + Google OAuth).
+/// Production Firebase Authentication repository (Email/Password + Native Google Sign-In).
 class FirebaseAuthRepository implements AuthRepository {
+  static const String _envServerClientId =
+      String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+
   final fb.FirebaseAuth _auth;
+  bool _googleInitialized = false;
 
   FirebaseAuthRepository({fb.FirebaseAuth? auth})
       : _auth = auth ?? fb.FirebaseAuth.instance;
+
+  Future<void> _ensureGoogleInitialized() async {
+    if (_googleInitialized) return;
+    await GoogleSignIn.instance.initialize(
+      serverClientId:
+          _envServerClientId.isNotEmpty ? _envServerClientId : null,
+    );
+    _googleInitialized = true;
+  }
 
   @override
   Future<AuthUser?> getCurrentUser() async {
@@ -317,13 +332,32 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<AuthUser> signInWithGoogle() async {
     try {
-      final cred = await _auth.signInWithProvider(fb.GoogleAuthProvider());
+      await _ensureGoogleInitialized();
+      final googleUser = await GoogleSignIn.instance.authenticate();
+      final idToken = googleUser.authentication.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw const AuthFailure(
+          'Token Google tidak diterima. Pastikan SHA-1 sudah terdaftar di Firebase.',
+        );
+      }
+
+      final credential = fb.GoogleAuthProvider.credential(idToken: idToken);
+      final cred = await _auth.signInWithCredential(credential);
       final user = cred.user!;
       return AuthUser(
         uid: user.uid,
-        email: user.email ?? '',
-        displayName: user.displayName ?? 'Pengguna CapyMeal',
+        email: user.email ?? googleUser.email,
+        displayName: user.displayName ?? googleUser.displayName ?? 'Pengguna CapyMeal',
         isNewUser: cred.additionalUserInfo?.isNewUser ?? false,
+      );
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled ||
+          e.code == GoogleSignInExceptionCode.interrupted) {
+        throw const AuthFailure('Proses masuk dengan Google dibatalkan.');
+      }
+      debugPrint('Native GoogleSignIn error (${e.code}): ${e.description}');
+      throw AuthFailure(
+        'Gagal masuk dengan Google (${e.code.name}). Pastikan koneksi internet aktif & SHA-1 terdaftar di Firebase.',
       );
     } on fb.FirebaseAuthException catch (e) {
       throw AuthFailure(_mapFirebaseError(e.code));
@@ -340,7 +374,14 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() async {
+    await _auth.signOut();
+    try {
+      if (_googleInitialized) {
+        await GoogleSignIn.instance.signOut();
+      }
+    } catch (_) {}
+  }
 
   String _mapFirebaseError(String code) => switch (code) {
         'invalid-email' => 'Format email belum valid.',

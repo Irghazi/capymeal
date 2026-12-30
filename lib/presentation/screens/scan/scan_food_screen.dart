@@ -48,7 +48,6 @@ class _ScanFoodScreenState extends State<ScanFoodScreen> {
       widget.soundService ?? SoundHapticService.instance;
 
   Future<void> _pickAndScan(ImageSource source) async {
-    _sfx.playClick();
     final profile = widget.sessionController.profile;
     if (profile == null) return;
 
@@ -69,7 +68,6 @@ class _ScanFoodScreenState extends State<ScanFoodScreen> {
   }
 
   Future<void> _runQuickScan() async {
-    _sfx.playClick();
     final profile = widget.sessionController.profile;
     if (profile == null) return;
     await _runScan(bytes: _capturedBytes, constraints: profile.healthConstraints);
@@ -100,7 +98,6 @@ class _ScanFoodScreenState extends State<ScanFoodScreen> {
   }
 
   void _adjustQuantity(int index, double delta) {
-    _sfx.playClick();
     final next = List<DetectedFoodItem>.from(_items);
     final updatedQty = next[index].urtQuantity + delta;
     if (updatedQty <= 0) {
@@ -261,20 +258,24 @@ class _ScanFoodScreenState extends State<ScanFoodScreen> {
               children: [
                 Row(
                   children: [
-                    GestureDetector(
+                    ClayPressable(
+                      soundService: _sfx,
+                      pressedScale: 0.9,
+                      pressedTranslateY: 2.0,
                       onTap: () {
-                        _sfx.playClick();
                         setState(() {
                           _items = const [];
                           _capturedBytes = null;
                           _statusNote = null;
                         });
                       },
-                      child: Container(
+                      builder: (_, pressed) => Container(
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: CapyColors.surfaceCard,
+                          color: pressed
+                              ? CapyColors.surfaceRaised
+                              : CapyColors.surfaceCard,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: const Icon(
@@ -297,16 +298,21 @@ class _ScanFoodScreenState extends State<ScanFoodScreen> {
                         ),
                       ),
                     ),
-                    GestureDetector(
+                    ClayPressable(
+                      soundService: _sfx,
+                      pressedScale: 0.92,
+                      pressedTranslateY: 2.0,
                       onTap: _scanning
                           ? null
                           : () => _pickAndScan(ImageSource.gallery),
-                      child: Container(
+                      builder: (_, pressed) => Container(
                         height: 40,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: CapyColors.surfaceCard,
+                          color: pressed
+                              ? CapyColors.surfaceRaised
+                              : CapyColors.surfaceCard,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: const Text(
@@ -324,11 +330,14 @@ class _ScanFoodScreenState extends State<ScanFoodScreen> {
                 const SizedBox(height: 16),
 
                 // Viewfinder framing area
-                GestureDetector(
+                ClayPressable(
+                  soundService: _sfx,
+                  pressedScale: 0.97,
+                  pressedTranslateY: 2.0,
                   onTap: _scanning
                       ? null
                       : () => _pickAndScan(ImageSource.camera),
-                  child: Container(
+                  builder: (_, _) => Container(
                     height: 170,
                     width: double.infinity,
                     decoration: BoxDecoration(
@@ -413,14 +422,19 @@ class _ScanFoodScreenState extends State<ScanFoodScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    GestureDetector(
+                    ClayPressable(
+                      soundService: _sfx,
+                      pressedScale: 0.92,
+                      pressedTranslateY: 2.0,
                       onTap: _scanning ? null : _runQuickScan,
-                      child: Container(
+                      builder: (_, pressed) => Container(
                         height: 36,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: CapyColors.bgCanvas,
+                          color: pressed
+                              ? CapyColors.surfaceRaised
+                              : CapyColors.bgCanvas,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Text(
@@ -521,6 +535,7 @@ class _ScanFoodScreenState extends State<ScanFoodScreen> {
                   for (var i = 0; i < _items.length; i++) ...[
                     _DetectedFoodRow(
                       item: _items[i],
+                      soundService: _sfx,
                       onDecrement: () => _adjustQuantity(i, -0.5),
                       onIncrement: () => _adjustQuantity(i, 0.5),
                     ),
@@ -561,11 +576,13 @@ class _ScanFoodScreenState extends State<ScanFoodScreen> {
 
 class _DetectedFoodRow extends StatelessWidget {
   final DetectedFoodItem item;
+  final SoundHapticService soundService;
   final VoidCallback onDecrement;
   final VoidCallback onIncrement;
 
   const _DetectedFoodRow({
     required this.item,
+    required this.soundService,
     required this.onDecrement,
     required this.onIncrement,
   });
@@ -599,7 +616,9 @@ class _DetectedFoodRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${item.calories.round()} kkal',
+                  '${item.calories.round()} kkal • P ${item.proteinG.round()}g • L ${item.fatG.round()}g',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: CapyMealTheme.tabular(
                     const TextStyle(
                       fontSize: 11,
@@ -607,11 +626,28 @@ class _DetectedFoodRow extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (item.healthNote != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    item.healthNote!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: CapyColors.recoveryText,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
           const SizedBox(width: 8),
-          _MiniStepBtn(icon: Icons.remove_rounded, onTap: onDecrement),
+          _MiniStepBtn(
+            icon: Icons.remove_rounded,
+            soundService: soundService,
+            onTap: onDecrement,
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Text(
@@ -627,7 +663,11 @@ class _DetectedFoodRow extends StatelessWidget {
               ),
             ),
           ),
-          _MiniStepBtn(icon: Icons.add_rounded, onTap: onIncrement),
+          _MiniStepBtn(
+            icon: Icons.add_rounded,
+            soundService: soundService,
+            onTap: onIncrement,
+          ),
         ],
       ),
     );
@@ -636,19 +676,27 @@ class _DetectedFoodRow extends StatelessWidget {
 
 class _MiniStepBtn extends StatelessWidget {
   final IconData icon;
+  final SoundHapticService soundService;
   final VoidCallback onTap;
 
-  const _MiniStepBtn({required this.icon, required this.onTap});
+  const _MiniStepBtn({
+    required this.icon,
+    required this.soundService,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return ClayPressable(
+      soundService: soundService,
+      pressedScale: 0.88,
+      pressedTranslateY: 1.5,
       onTap: onTap,
-      child: Container(
+      builder: (_, pressed) => Container(
         width: 32,
         height: 32,
         decoration: BoxDecoration(
-          color: CapyColors.surfaceCard,
+          color: pressed ? CapyColors.borderHairline : CapyColors.surfaceCard,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(icon, size: 16, color: CapyColors.primaryForest),

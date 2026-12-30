@@ -19,6 +19,7 @@ import 'package:capymeal/presentation/screens/settings/settings_screen.dart';
 import 'package:capymeal/presentation/state/app_update_controller.dart';
 import 'package:capymeal/presentation/state/capymeal_session_controller.dart';
 import 'package:capymeal/presentation/state/daily_tracker_controller.dart';
+import 'package:capymeal/presentation/widgets/clay_components.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -507,6 +508,216 @@ void main() {
       // Verify standard `%PDF-` magic header!
       expect(String.fromCharCodes(exportedBytes!.take(5)), '%PDF-');
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('v1.0.1 Real-Device Bug Fix Regression Tests (Fixes #1, #3, #4)', () {
+    test('Fix #3: scanFoodPhoto uses gemini-2.5-flash and detects unhealthy fast food (Burger) without dropping it', () async {
+      String? seenVisionModel;
+      final mockClient = BangunWebAiClient(
+        model: 'deepseek-v4.1-flash',
+        visionModel: 'gemini-2.5-flash',
+        apiKeys: const ['test_key'],
+        post: ({
+          required url,
+          required headers,
+          required body,
+          required timeout,
+        }) async {
+          final decoded = jsonDecode(body) as Map<String, dynamic>;
+          seenVisionModel = decoded['model'] as String?;
+          return AiHttpResponse(
+            statusCode: 200,
+            body: jsonEncode({
+              'choices': [
+                {
+                  'message': {
+                    'content': jsonEncode({
+                      'items': [
+                        {
+                          'food_item_id': null,
+                          'name': 'Burger daging keju',
+                          'category': 'snack',
+                          'urt_label': '1 buah',
+                          'urt_weight_g': 220,
+                          'urt_quantity': 1.0,
+                          'calories_kcal': 540,
+                          'protein_g': 26,
+                          'carbs_g': 42,
+                          'fat_g': 29,
+                          'confidence': 0.94,
+                          'health_note': 'Tinggi kalori & lemak jenuh',
+                        },
+                      ],
+                    }),
+                  },
+                },
+              ],
+            }),
+          );
+        },
+      );
+
+      final ai = CapyMealAiService(client: mockClient);
+      final result = await ai.scanFoodPhoto(
+        userConstraints: const ['halal', 'gerd'],
+        imageBytes: Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]),
+      );
+
+      expect(seenVisionModel, 'gemini-2.5-flash');
+      expect(result.usedFallback, isFalse);
+      expect(result.items, hasLength(1));
+      expect(result.items.first.food.name, 'Burger daging keju');
+      expect(result.items.first.calories, 540);
+      expect(result.items.first.isCustomEstimate, isTrue);
+      expect(result.items.first.healthNote, 'Tinggi kalori & lemak jenuh');
+    });
+
+    test('Fix #4: chatWithKokiKapi sends max_tokens 2048, deduplicates history, and parses natural prose + [CATAT:id]', () async {
+      final (session, tracker) = await _createReadyContext(constraints: const ['halal']);
+      addTearDown(() {
+        session.dispose();
+        tracker.dispose();
+      });
+
+      int? seenMaxTokens;
+      List<dynamic>? seenMessages;
+      final mockClient = BangunWebAiClient(
+        apiKeys: const ['test_key'],
+        post: ({
+          required url,
+          required headers,
+          required body,
+          required timeout,
+        }) async {
+          final decoded = jsonDecode(body) as Map<String, dynamic>;
+          seenMaxTokens = decoded['max_tokens'] as int?;
+          seenMessages = decoded['messages'] as List<dynamic>?;
+          return AiHttpResponse(
+            statusCode: 200,
+            body: jsonEncode({
+              'choices': [
+                {
+                  'message': {
+                    'content':
+                        'Selain dada ayam, kamu bisa pilih ikan kembung bakar yang gurih dan tinggi protein!\n[CATAT:ikan_kembung_bakar]',
+                  },
+                },
+              ],
+            }),
+          );
+        },
+      );
+
+      final ai = CapyMealAiService(client: mockClient);
+      final history = [
+        ChatMessage(
+          id: 'welcome_0',
+          sessionId: 's1',
+          sender: ChatSender.assistant,
+          content: 'Halo! Sisa kuotamu...',
+          createdAt: DateTime.now().toUtc(),
+        ),
+        ChatMessage(
+          id: 'm1',
+          sessionId: 's1',
+          sender: ChatSender.user,
+          content: 'saran lauk untuk ku',
+          createdAt: DateTime.now().toUtc(),
+        ),
+        ChatMessage(
+          id: 'm2',
+          sessionId: 's1',
+          sender: ChatSender.assistant,
+          content: 'Coba dada ayam panggang.',
+          createdAt: DateTime.now().toUtc(),
+        ),
+      ];
+
+      final reply = await ai.chatWithKokiKapi(
+        profile: session.profile!,
+        summary: tracker.summary!,
+        activePatternName: 'Tinggi Protein',
+        history: history,
+        userMessage: 'selain dada ayam',
+      );
+
+      expect(seenMaxTokens, 2048);
+      // system + m1 + m2 + userMessage (welcome_0 stripped, zero duplicates)
+      expect(seenMessages, hasLength(4));
+      expect(reply.usedFallback, isFalse);
+      expect(reply.text, isNot(contains('[CATAT:')));
+      expect(reply.text, contains('ikan kembung bakar'));
+      expect(reply.inlineAction, isNotNull);
+      expect(reply.inlineAction!.foodItemId, 'ikan_kembung_bakar');
+    });
+
+    test('Fix #4 offline guard: offline fallback respects "selain dada ayam" exclusion', () async {
+      final (session, tracker) = await _createReadyContext(constraints: const ['halal']);
+      addTearDown(() {
+        session.dispose();
+        tracker.dispose();
+      });
+
+      final ai = CapyMealAiService(client: BangunWebAiClient(apiKeys: const []));
+      final reply = await ai.chatWithKokiKapi(
+        profile: session.profile!,
+        summary: tracker.summary!,
+        activePatternName: 'Tinggi Protein',
+        history: const [],
+        userMessage: 'selain dada ayam',
+      );
+
+      expect(reply.usedFallback, isTrue);
+      expect(reply.inlineAction?.title.toLowerCase(), isNot(contains('dada ayam')));
+    });
+
+    testWidgets('Fix #1: ClayPressable visibly depresses on tapDown and releases cleanly without leaking timers', (
+      tester,
+    ) async {
+      var tapped = 0;
+      var lastPressed = false;
+      final sfx = SoundHapticService(
+        backend: _SpySfxBackend(),
+        lightHaptic: () async {},
+      );
+      addTearDown(sfx.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: ClayPressable(
+                soundService: sfx,
+                onTap: () => tapped++,
+                builder: (_, pressed) {
+                  lastPressed = pressed;
+                  return Container(
+                    width: 120,
+                    height: 50,
+                    alignment: Alignment.center,
+                    child: Text(pressed ? 'Ditekan' : 'Normal'),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Normal'), findsOneWidget);
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Normal')),
+      );
+      await tester.pump();
+      expect(lastPressed, isTrue);
+      expect(find.text('Ditekan'), findsOneWidget);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(tapped, 1);
+      expect(lastPressed, isFalse);
+      expect(find.text('Normal'), findsOneWidget);
     });
   });
 }

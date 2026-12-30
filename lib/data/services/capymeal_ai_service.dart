@@ -12,17 +12,24 @@ class DetectedFoodItem {
   final FoodItem food;
   final double urtQuantity;
   final double confidence;
+  final String? healthNote;
+  final bool isCustomEstimate;
 
   const DetectedFoodItem({
     required this.food,
     required this.urtQuantity,
     required this.confidence,
+    this.healthNote,
+    this.isCustomEstimate = false,
   });
 
-  DetectedFoodItem copyWith({double? urtQuantity}) => DetectedFoodItem(
+  DetectedFoodItem copyWith({double? urtQuantity, String? healthNote}) =>
+      DetectedFoodItem(
         food: food,
         urtQuantity: urtQuantity ?? this.urtQuantity,
         confidence: confidence,
+        healthNote: healthNote ?? this.healthNote,
+        isCustomEstimate: isCustomEstimate,
       );
 
   double get calories => (food.caloriesKcal * urtQuantity * 10).round() / 10;
@@ -93,10 +100,12 @@ class CapyMealAiService {
     Uint8List? imageBytes,
     String? hintDescription,
   }) async {
-    final safeCatalog = MasterSeedData.foodItems
-        .where((f) => f.isSafeFor(userConstraints))
-        .toList();
-    final allowedIds = safeCatalog.map((f) => '${f.id} (${f.name})').join(', ');
+    final catalogRef = MasterSeedData.foodItems
+        .map((f) => '${f.id} (${f.name})')
+        .join(', ');
+    final constraintsText = userConstraints.isEmpty
+        ? 'tidak ada'
+        : userConstraints.join(', ');
 
     if (_client.isConfigured &&
         (imageBytes != null ||
@@ -105,8 +114,12 @@ class CapyMealAiService {
         {
           'type': 'text',
           'text':
-              'Identifikasi lauk makanan Indonesia pada foto/deskripsi berikut dan petakan HANYA ke ID katalog yang tersedia: [$allowedIds]. '
-                  'Balas JSON ketat: {"items":[{"food_item_id":"...","urt_quantity":1.0,"confidence":0.9}]}.'
+              'Identifikasi SEMUA makanan atau minuman yang benar-benar terlihat pada foto/deskripsi ini — baik makanan sehat Indonesia MAUPUN makanan cepat saji / kurang sehat (misal: burger, cheeseburger, pizza, kentang goreng, ayam goreng tepung, gorengan, martabak, mie instan, seblak, donat, boba, es teh manis). '
+                  'JANGAN pernah mengganti makanan cepat saji/tidak sehat dengan lauk sehat! '
+                  'Jika cocok dengan salah satu ID katalog resmi ini, isi "food_item_id" dengan ID tersebut: [$catalogRef]. '
+                  'Jika TIDAK ada di katalog (misal burger/pizza/boba/fast food), isi "food_item_id": null lalu isi nama bahasa Indonesia akurat serta estimasi gizi per 1 porsi URT. '
+                  'Pantangan pengguna: $constraintsText. Jika makanan tinggi kalori/gula/lemak jenuh atau kurang cocok dengan pantangan, TETAP deteksi makanannya secara jujur dan isi "health_note" (maks 8 kata, bahasa Indonesia); jika seimbang isi null. '
+                  'Balas JSON ketat: {"items":[{"food_item_id":"id_atau_null","name":"Nama Makanan","category":"carb|protein|veggie|fruit|snack|drink","urt_label":"1 buah","urt_weight_g":200,"urt_quantity":1.0,"calories_kcal":540,"protein_g":26,"carbs_g":42,"fat_g":29,"confidence":0.92,"health_note":"Tinggi kalori & lemak jenuh"}]}.'
                   '${hintDescription != null && hintDescription.isNotEmpty ? ' Catatan: $hintDescription' : ''}',
         },
         if (imageBytes != null)
@@ -118,30 +131,51 @@ class CapyMealAiService {
           },
       ];
 
-      final raw = await _client.completeChat(
-        messages: [
-          {
-            'role': 'system',
-            'content':
-                'Kamu pemindai makanan Indonesia. Balas HANYA JSON valid dengan ID yang ada di katalog.',
-          },
-          {'role': 'user', 'content': userContent},
-        ],
+      final visionMessages = <Map<String, dynamic>>[
+        {
+          'role': 'system',
+          'content':
+              'Kamu AI pemindai makanan & minuman yang jujur dan akurat. Deteksi apa pun yang terlihat di foto (sehat maupun fast food/kurang sehat). Balas HANYA JSON valid.',
+        },
+        {'role': 'user', 'content': userContent},
+      ];
+
+      // Primary fast multimodal Vision model (`gemini-2.5-flash`).
+      var raw = await _client.completeChat(
+        messages: visionMessages,
+        modelOverride: _client.visionModel,
         expectJson: true,
         temperature: 0.2,
+        maxTokens: 1600,
+        timeout: const Duration(seconds: 25),
       );
+      var parsed = _parseDetectedItems(raw, userConstraints);
 
-      final parsed = _parseDetectedItems(raw, userConstraints);
+      // Secondary multimodal fallback (`deepseek-v4.1-flash`) if Vision model returns empty.
+      if (parsed.isEmpty && _client.visionModel != _client.model) {
+        raw = await _client.completeChat(
+          messages: visionMessages,
+          modelOverride: _client.model,
+          expectJson: true,
+          temperature: 0.2,
+          maxTokens: 2048,
+          timeout: const Duration(seconds: 25),
+        );
+        parsed = _parseDetectedItems(raw, userConstraints);
+      }
+
       if (parsed.isNotEmpty) {
         return ScanFoodResult(items: parsed, usedFallback: false);
       }
     }
 
-    // Graceful deterministic local fallback (matches safe Indonesian URT meal).
+    // Graceful deterministic local fallback when offline / no API key / quick demo.
     return ScanFoodResult(
       items: _fallbackScanItems(userConstraints, hintDescription),
       usedFallback: true,
-      note: 'Estimasi cepat lokal aktif. Sesuaikan takaran sebelum menyimpan.',
+      note: imageBytes != null
+          ? 'Koneksi pemindai AI sedang terganggu. Menampilkan contoh lokal — sesuaikan atau tambah lewat "+ Item".'
+          : 'Estimasi cepat lokal aktif. Sesuaikan takaran sebelum menyimpan.',
     );
   }
 
@@ -153,21 +187,104 @@ class CapyMealAiService {
     if (map == null) return const [];
     final rawList = map['items'] as List<dynamic>? ?? const [];
     final result = <DetectedFoodItem>[];
-    for (final entry in rawList) {
+
+    for (var i = 0; i < rawList.length; i++) {
+      final entry = rawList[i];
       if (entry is! Map) continue;
-      final id = entry['food_item_id']?.toString().trim();
-      if (id == null) continue;
-      final food = _catalog[id];
-      if (food == null || !food.isSafeFor(userConstraints)) continue;
+
+      final rawId = entry['food_item_id']?.toString().trim();
       final qty =
           ((entry['urt_quantity'] as num?)?.toDouble() ?? 1.0).clamp(0.5, 5.0);
       final conf =
           ((entry['confidence'] as num?)?.toDouble() ?? 0.88).clamp(0.5, 0.99);
+      final rawNote = entry['health_note']?.toString().trim();
+      final parsedNote = (rawNote != null &&
+              rawNote.isNotEmpty &&
+              rawNote.toLowerCase() != 'null')
+          ? rawNote
+          : null;
+
+      // 1) Matched authoritative TKPI catalog food item.
+      if (rawId != null &&
+          rawId.isNotEmpty &&
+          rawId.toLowerCase() != 'null' &&
+          _catalog.containsKey(rawId)) {
+        final food = _catalog[rawId]!;
+        final note = parsedNote ??
+            (!food.isSafeFor(userConstraints)
+                ? 'Perhatian: kurang cocok dengan pantangan aktifmu'
+                : null);
+        result.add(
+          DetectedFoodItem(
+            food: food,
+            urtQuantity: qty,
+            confidence: conf,
+            healthNote: note,
+            isCustomEstimate: false,
+          ),
+        );
+        continue;
+      }
+
+      // 2) Arbitrary detected food (e.g. Burger, Pizza, Kentang Goreng, Boba, Martabak).
+      final name = entry['name']?.toString().trim() ?? '';
+      final calories = (entry['calories_kcal'] as num?)?.toDouble() ?? 0;
+      if (name.isEmpty || calories <= 0) continue;
+
+      final proteinG =
+          ((entry['protein_g'] as num?)?.toDouble() ?? 0).clamp(0.0, 150.0);
+      final carbsG =
+          ((entry['carbs_g'] as num?)?.toDouble() ?? 0).clamp(0.0, 300.0);
+      final fatG =
+          ((entry['fat_g'] as num?)?.toDouble() ?? 0).clamp(0.0, 180.0);
+      final weightG =
+          ((entry['urt_weight_g'] as num?)?.toDouble() ?? 150).clamp(10.0, 1000.0);
+      final rawUrt = entry['urt_label']?.toString().trim();
+      final urtLabel = (rawUrt != null && rawUrt.isNotEmpty) ? rawUrt : '1 porsi';
+      final category = _parseCategory(entry['category']?.toString());
+
+      final customFood = FoodItem(
+        id: 'scan_${_slug(name)}_$i',
+        name: name,
+        category: category,
+        urtLabel: urtLabel,
+        urtWeightG: weightG,
+        caloriesKcal: calories.clamp(5.0, 2500.0),
+        proteinG: proteinG,
+        carbsG: carbsG,
+        fatG: fatG,
+        estimatedPriceIdr: 20000,
+      );
+
       result.add(
-        DetectedFoodItem(food: food, urtQuantity: qty, confidence: conf),
+        DetectedFoodItem(
+          food: customFood,
+          urtQuantity: qty,
+          confidence: conf,
+          healthNote: parsedNote,
+          isCustomEstimate: true,
+        ),
       );
     }
     return result;
+  }
+
+  FoodCategory _parseCategory(String? raw) => switch (raw?.toLowerCase().trim()) {
+        'staple' || 'carb' => FoodCategory.staple,
+        'protein' => FoodCategory.protein,
+        'vegetable' || 'veggie' => FoodCategory.vegetable,
+        'fruit' => FoodCategory.fruit,
+        'drink' => FoodCategory.drink,
+        'condiment' => FoodCategory.condiment,
+        _ => FoodCategory.snack,
+      };
+
+  String _slug(String input) {
+    final cleaned = input
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    return cleaned.isEmpty ? 'item' : cleaned;
   }
 
   List<DetectedFoodItem> _fallbackScanItems(
@@ -259,6 +376,8 @@ class CapyMealAiService {
         ],
         expectJson: true,
         temperature: 0.4,
+        maxTokens: 2048,
+        timeout: const Duration(seconds: 25),
       );
 
       final aiRecipe = _buildDeterministicRecipeFromAi(
@@ -445,87 +564,217 @@ class CapyMealAiService {
       'is_recovery_mode': summary.isRecoveryMode,
     };
 
-    final safeSuggestions = MasterSeedData.foodItems
+    final safeCatalog = MasterSeedData.foodItems
+        .where((f) => f.isSafeFor(profile.healthConstraints))
+        .toList();
+    final safeSuggestions = safeCatalog
         .where(
           (f) =>
-              f.isSafeFor(profile.healthConstraints) &&
-              (f.category == FoodCategory.protein ||
-                  f.category == FoodCategory.snack),
+              f.category == FoodCategory.protein ||
+              f.category == FoodCategory.snack ||
+              f.category == FoodCategory.vegetable,
         )
-        .take(10)
-        .map((f) => '${f.id}: ${f.name} (${f.caloriesKcal.round()}kkal, P${f.proteinG.round()}g)')
+        .take(18)
+        .map(
+          (f) =>
+              '${f.id}: ${f.name} (${f.caloriesKcal.round()}kkal, P${f.proteinG.round()}g, Rp${(f.estimatedPriceIdr / 1000).round()}rb)',
+        )
         .join('; ');
 
+    // Keep only the latest 8 real turns, excluding the static welcome bubble
+    // and preventing accidental duplicate trailing user message.
+    final cleanedHistory = history
+        .where((m) => m.id != 'welcome_0' && m.content.trim().isNotEmpty)
+        .toList();
+    if (cleanedHistory.isNotEmpty &&
+        cleanedHistory.last.sender == ChatSender.user &&
+        cleanedHistory.last.content.trim() == userMessage.trim()) {
+      cleanedHistory.removeLast();
+    }
+    final recentHistory = cleanedHistory.length > 8
+        ? cleanedHistory.sublist(cleanedHistory.length - 8)
+        : cleanedHistory;
+
     if (_client.isConfigured) {
+      final constraintsText = profile.healthConstraints.isEmpty
+          ? 'tidak ada'
+          : profile.healthConstraints.join(', ');
       final msgs = <Map<String, dynamic>>[
         {
           'role': 'system',
           'content':
-              'Kamu Koki Kapi, asisten gizi ramah aplikasi CapyMeal. Jawab singkat (maks 3 kalimat), hangat, praktis berbahasa Indonesia tanpa jargon teknis. '
-                  'Konteks user: Pola "$activePatternName", sisa kuota $remKcal kkal, sisa protein ${remProtein}g, pantangan: ${profile.healthConstraints.isEmpty ? 'tidak ada' : profile.healthConstraints.join(', ')}. '
-                  'Jika menyarankan lauk/menu, pilih food_item_id valid dari: [$safeSuggestions]. '
-                  'Balas HANYA JSON: {"reply":"...","suggested_food_id":"id_atau_null","suggested_qty":1.0}.',
+              'Kamu adalah Koki Kapi, asisten gizi ramah dan cerdas di aplikasi CapyMeal. '
+                  'Aturan penting:\n'
+                  '1. Jawab langsung, hangat, dan NYAMBUNG dengan percakapan sebelumnya dalam bahasa Indonesia natural (maks 3-4 kalimat, tanpa markdown tebal/bullet berlebihan).\n'
+                  '2. JANGAN pakai jargon teknis (jangan sebut SAW, BMR, TDEE, Hard Filter, JSON, atau kode ID di kalimat jawaban).\n'
+                  '3. Konteks pengguna saat ini: Pola "$activePatternName", sisa kuota $remKcal kkal, sisa protein ${remProtein}g, pantangan: $constraintsText.\n'
+                  '4. Hormati pengecualian pengguna! Jika pengguna bilang "selain dada ayam" atau menolak bahan tertentu, JANGAN sarankan bahan itu lagi.\n'
+                  '5. Hanya JIKA kamu menyarankan 1 lauk/menu spesifik yang ada di daftar katalog berikut, tulis tepat 1 baris di paling akhir: [CATAT:id_katalog] (contoh: [CATAT:ikan_kembung_bakar]). Jika hanya menyapa ("halo", dll.) atau menjawab umum, JANGAN tulis tag [CATAT:...].\n'
+                  'Katalog aman: $safeSuggestions',
         },
-        ...history.take(6).map(
-              (m) => {
-                'role': m.sender == ChatSender.user ? 'user' : 'assistant',
-                'content': m.content,
-              },
-            ),
+        ...recentHistory.map(
+          (m) => {
+            'role': m.sender == ChatSender.user ? 'user' : 'assistant',
+            'content': m.content,
+          },
+        ),
         {'role': 'user', 'content': userMessage},
       ];
 
       final raw = await _client.completeChat(
         messages: msgs,
-        expectJson: true,
-        temperature: 0.5,
+        expectJson: false,
+        temperature: 0.55,
+        maxTokens: 2048,
+        timeout: const Duration(seconds: 25),
       );
-      final parsed = _extractJsonMap(raw);
-      final replyText = parsed?['reply']?.toString().trim();
-      if (replyText != null && replyText.isNotEmpty) {
-        final suggestedId = parsed?['suggested_food_id']?.toString().trim();
-        final qty =
-            ((parsed?['suggested_qty'] as num?)?.toDouble() ?? 1.0).clamp(0.5, 3.0);
-        ChatInlineAction? action;
-        if (suggestedId != null && _catalog.containsKey(suggestedId)) {
-          final food = _catalog[suggestedId]!;
-          if (food.isSafeFor(profile.healthConstraints)) {
-            action = ChatInlineAction(
-              title: qty == 1.0 ? food.name : '${qty.toStringAsFixed(0)}× ${food.name}',
-              caloriesKcal: (food.caloriesKcal * qty).round(),
-              proteinG: (food.proteinG * qty).round(),
-              carbsG: (food.carbsG * qty).round(),
-              fatG: (food.fatG * qty).round(),
-              foodItemId: food.id,
-            );
-          }
-        }
+
+      final parsedReply = _parseKapiProseOrJson(
+        raw: raw,
+        userConstraints: profile.healthConstraints,
+      );
+      if (parsedReply != null) {
         return KapiChatReply(
-          text: replyText,
-          inlineAction: action,
+          text: parsedReply.$1,
+          inlineAction: parsedReply.$2,
           contextSnapshot: snapshot,
           usedFallback: false,
         );
       }
     }
 
-    // Smart context-aware offline fallback with real safe DB inline action card.
-    final safeFood = MasterSeedData.foodItems.firstWhere(
-      (f) =>
-          f.isSafeFor(profile.healthConstraints) &&
-          f.category == FoodCategory.protein &&
-          f.estimatedPriceIdr <= 15000,
-      orElse: () => MasterSeedData.foodItems.firstWhere(
-        (f) => f.isSafeFor(profile.healthConstraints),
-        orElse: () => MasterSeedData.foodItems.first,
-      ),
+    // Context-aware offline fallback (only when no API key or connection fails).
+    return _buildOfflineChatFallback(
+      profile: profile,
+      activePatternName: activePatternName,
+      remKcal: remKcal,
+      remProtein: remProtein,
+      recentHistory: recentHistory,
+      userMessage: userMessage,
+      snapshot: snapshot,
+      safeCatalog: safeCatalog,
     );
-    final isGerd = profile.healthConstraints.contains('gerd');
-    final lowerMsg = userMessage.toLowerCase();
+  }
 
+  (String, ChatInlineAction?)? _parseKapiProseOrJson({
+    required String? raw,
+    required List<String> userConstraints,
+  }) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final trimmed = raw.trim();
+
+    // Compatibility if an upstream provider/mock returns JSON.
+    if (trimmed.startsWith('{')) {
+      final map = _extractJsonMap(trimmed);
+      final replyText = map?['reply']?.toString().trim();
+      if (replyText != null && replyText.isNotEmpty) {
+        final suggestedId = map?['suggested_food_id']?.toString().trim();
+        final qty =
+            ((map?['suggested_qty'] as num?)?.toDouble() ?? 1.0).clamp(0.5, 3.0);
+        return (
+          replyText,
+          _actionForCatalogId(suggestedId, qty, userConstraints),
+        );
+      }
+    }
+
+    // Natural prose with optional trailing `[CATAT:food_item_id]` tag.
+    final tagRegex = RegExp(r'\[CATAT\s*:\s*([a-zA-Z0-9_]+)\s*\]', caseSensitive: false);
+    final match = tagRegex.firstMatch(trimmed);
+    final foodId = match?.group(1)?.trim();
+    final cleanText = trimmed
+        .replaceAll(tagRegex, '')
+        .replaceAll('**', '')
+        .trim();
+    if (cleanText.isEmpty) return null;
+
+    return (cleanText, _actionForCatalogId(foodId, 1.0, userConstraints));
+  }
+
+  ChatInlineAction? _actionForCatalogId(
+    String? foodId,
+    double qty,
+    List<String> userConstraints,
+  ) {
+    if (foodId == null || foodId.isEmpty || !_catalog.containsKey(foodId)) {
+      return null;
+    }
+    final food = _catalog[foodId]!;
+    if (!food.isSafeFor(userConstraints)) return null;
+    return ChatInlineAction(
+      title: qty == 1.0 ? food.name : '${qty.toStringAsFixed(0)}× ${food.name}',
+      caloriesKcal: (food.caloriesKcal * qty).round(),
+      proteinG: (food.proteinG * qty).round(),
+      carbsG: (food.carbsG * qty).round(),
+      fatG: (food.fatG * qty).round(),
+      foodItemId: food.id,
+    );
+  }
+
+  KapiChatReply _buildOfflineChatFallback({
+    required UserProfile profile,
+    required String activePatternName,
+    required int remKcal,
+    required int remProtein,
+    required List<ChatMessage> recentHistory,
+    required String userMessage,
+    required Map<String, dynamic> snapshot,
+    required List<FoodItem> safeCatalog,
+  }) {
+    final lowerMsg = userMessage.toLowerCase().trim();
+
+    // Natural greeting response without spamming a food card.
+    if (RegExp(r'^(halo|hai|hi|hey|pagi|siang|sore|malam|p|tes)\b')
+            .hasMatch(lowerMsg) &&
+        lowerMsg.split(RegExp(r'\s+')).length <= 4) {
+      return KapiChatReply(
+        text:
+            'Halo! Aku Koki Kapi. Sisa kuotamu hari ini $remKcal kkal dan butuh sekitar ${remProtein}g protein lagi. Mau cari ide lauk hemat atau tanya soal menu tertentu?',
+        contextSnapshot: snapshot,
+        usedFallback: true,
+      );
+    }
+
+    // Respect user exclusions ("selain dada ayam", "jangan telur", etc.) and avoid
+    // repeating foods already recommended in the previous assistant turn.
+    final excludedTerms = <String>{};
+    final selainMatch =
+        RegExp(r'(?:selain|jangan|bukan|tanpa)\s+([a-z\s]+)').firstMatch(lowerMsg);
+    if (selainMatch != null) {
+      for (final word in selainMatch.group(1)!.trim().split(RegExp(r'\s+'))) {
+        if (word.length >= 3) excludedTerms.add(word);
+      }
+    }
+    for (final prev in recentHistory.reversed.take(2)) {
+      if (prev.sender == ChatSender.assistant && prev.inlineAction != null) {
+        excludedTerms.add(prev.inlineAction!.title.toLowerCase());
+      }
+    }
+
+    bool notExcluded(FoodItem f) {
+      final nameLower = f.name.toLowerCase();
+      for (final term in excludedTerms) {
+        if (nameLower.contains(term) || term.contains(nameLower)) return false;
+      }
+      return true;
+    }
+
+    final proteinPool = safeCatalog
+        .where((f) => f.category == FoodCategory.protein && notExcluded(f))
+        .toList();
+    final safeFood = proteinPool.firstWhere(
+      (f) => f.estimatedPriceIdr <= 15000,
+      orElse: () => proteinPool.isNotEmpty
+          ? proteinPool.first
+          : (safeCatalog.isNotEmpty
+              ? safeCatalog.first
+              : MasterSeedData.foodItems.first),
+    );
+
+    final isGerd = profile.healthConstraints.contains('gerd');
     final reply = lowerMsg.contains('goreng') && isGerd
         ? 'Boleh sesekali, tapi minyak berlebih kurang nyaman untuk lambungmu. Sisa kuotamu $remKcal kkal — lebih pas pilih ${safeFood.name} yang lebih ringan dan tetap tinggi protein.'
-        : 'Sisa kuotamu hari ini $remKcal kkal dan butuh sekitar ${remProtein}g protein lagi. Untuk pola $activePatternName, kamu bisa pilih ${safeFood.name} (${safeFood.urtLabel}) yang pas dan hemat.';
+        : 'Untuk pola $activePatternName dengan sisa $remKcal kkal (${remProtein}g protein lagi), kamu bisa coba ${safeFood.name} (${safeFood.urtLabel}) sebagai alternatif yang pas dan hemat.';
 
     return KapiChatReply(
       text: reply,

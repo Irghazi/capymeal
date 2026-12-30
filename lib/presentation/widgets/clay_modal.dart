@@ -54,16 +54,18 @@ abstract final class ClayModal {
                           ),
                           if (barrierDismissible) ...[
                             const SizedBox(width: 8),
-                            GestureDetector(
-                              onTap: () {
-                                sfx.playClick();
-                                Navigator.of(dialogCtx).pop();
-                              },
-                              child: Container(
+                            ClayPressable(
+                              soundService: sfx,
+                              pressedScale: 0.9,
+                              pressedTranslateY: 1.5,
+                              onTap: () => Navigator.of(dialogCtx).pop(),
+                              builder: (_, pressed) => Container(
                                 width: 34,
                                 height: 34,
                                 decoration: BoxDecoration(
-                                  color: CapyColors.surfaceRaised,
+                                  color: pressed
+                                      ? CapyColors.borderHairline
+                                      : CapyColors.surfaceRaised,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: const Icon(

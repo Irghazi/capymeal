@@ -254,16 +254,18 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                   Semantics(
                     button: true,
                     label: 'Kembali',
-                    child: GestureDetector(
-                      onTap: () {
-                        _sfx.playClick();
-                        _handleBack();
-                      },
-                      child: Container(
+                    child: ClayPressable(
+                      soundService: _sfx,
+                      pressedScale: 0.9,
+                      pressedTranslateY: 2.0,
+                      onTap: _handleBack,
+                      builder: (_, pressed) => Container(
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          color: CapyColors.surfaceRaised,
+                          color: pressed
+                              ? CapyColors.borderHairline
+                              : CapyColors.surfaceRaised,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: const Color(0xCCFFFFFF)),
                         ),
@@ -285,15 +287,14 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                       ),
                     ),
                   ),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
+                  ClayPressable(
+                    soundService: _sfx,
+                    pressedScale: 0.92,
+                    pressedTranslateY: 1.5,
                     onTap: _submitting
                         ? null
-                        : () {
-                            _sfx.playClick();
-                            _submit(useDefaultWeights: true);
-                          },
-                    child: const Padding(
+                        : () => _submit(useDefaultWeights: true),
+                    builder: (_, _) => const Padding(
                       padding:
                           EdgeInsets.symmetric(horizontal: 8, vertical: 14),
                       child: Text(

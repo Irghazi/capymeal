@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/services/sound_haptic_service.dart';
@@ -7,8 +9,113 @@ enum ClaySurfaceVariant { light, dark, sageTint, oat, recovery, alert }
 
 enum ClayButtonVariant { primary, secondary, sage, danger }
 
+/// Shared tactile clay squish/sink press wrapper with minimum visual hold
+/// so even rapid taps visibly depress and spring back smoothly.
+class ClayPressable extends StatefulWidget {
+  final VoidCallback? onTap;
+  final SoundHapticService? soundService;
+  final bool playSound;
+  final double pressedScale;
+  final double pressedTranslateY;
+  final Widget Function(BuildContext context, bool pressed) builder;
+
+  const ClayPressable({
+    super.key,
+    required this.onTap,
+    required this.builder,
+    this.soundService,
+    this.playSound = true,
+    this.pressedScale = 0.93,
+    this.pressedTranslateY = 2.5,
+  });
+
+  @override
+  State<ClayPressable> createState() => _ClayPressableState();
+}
+
+class _ClayPressableState extends State<ClayPressable> {
+  bool _pressed = false;
+  DateTime? _pressedAt;
+  Timer? _releaseTimer;
+
+  bool get _enabled => widget.onTap != null;
+
+  void _onDown(TapDownDetails _) {
+    if (!_enabled) return;
+    _releaseTimer?.cancel();
+    _pressedAt = DateTime.now();
+    if (!_pressed) setState(() => _pressed = true);
+  }
+
+  void _releaseSoon() {
+    _releaseTimer?.cancel();
+    if (!_pressed) return;
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final elapsedMs = _pressedAt == null
+        ? 100
+        : DateTime.now().difference(_pressedAt!).inMilliseconds;
+    final remaining = 95 - elapsedMs;
+    if (reduceMotion || remaining <= 0) {
+      setState(() => _pressed = false);
+    } else {
+      _releaseTimer = Timer(Duration(milliseconds: remaining), () {
+        if (mounted) setState(() => _pressed = false);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _releaseTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final pressDur =
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 85);
+    final releaseDur =
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 175);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: _enabled ? _onDown : null,
+      onTapCancel: _enabled ? _releaseSoon : null,
+      onTapUp: _enabled ? (_) => _releaseSoon() : null,
+      onTap: _enabled
+          ? () {
+              if (widget.playSound) {
+                (widget.soundService ?? SoundHapticService.instance)
+                    .playClick();
+              }
+              widget.onTap?.call();
+            }
+          : null,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: _pressed ? 1.0 : 0.0),
+        duration: _pressed ? pressDur : releaseDur,
+        curve: _pressed ? Curves.easeOut : Curves.easeOutBack,
+        builder: (context, t, child) {
+          final clampedT = t.clamp(0.0, 1.2);
+          final scale = 1.0 - ((1.0 - widget.pressedScale) * clampedT);
+          final dy = widget.pressedTranslateY * clampedT;
+          return Transform.translate(
+            offset: Offset(0, dy),
+            child: Transform.scale(
+              scale: scale,
+              child: child,
+            ),
+          );
+        },
+        child: widget.builder(context, _pressed),
+      ),
+    );
+  }
+}
+
 /// Reusable tactile Claymorphism Bento container matching FigCraft V2 tokens.
-class ClayCard extends StatefulWidget {
+class ClayCard extends StatelessWidget {
   final Widget child;
   final ClaySurfaceVariant variant;
   final EdgeInsetsGeometry padding;
@@ -30,15 +137,8 @@ class ClayCard extends StatefulWidget {
     this.width,
   });
 
-  @override
-  State<ClayCard> createState() => _ClayCardState();
-}
-
-class _ClayCardState extends State<ClayCard> {
-  bool _pressed = false;
-
   (Color bg, Color topHighlight, Color bottomShade, Color dropShadow) _palette() =>
-      switch (widget.variant) {
+      switch (variant) {
         ClaySurfaceVariant.light => (
             CapyColors.surfaceCard,
             const Color(0xFFFFFFFF),
@@ -77,29 +177,27 @@ class _ClayCardState extends State<ClayCard> {
           ),
       };
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildSurface(BuildContext context, bool pressed) {
     final (bg, topHi, botShade, shadow) = _palette();
-    final radius = BorderRadius.circular(widget.borderRadius);
-    final duration = CapyMotion.resolve(context, CapyMotion.fast);
+    final radius = BorderRadius.circular(borderRadius);
 
-    final box = AnimatedContainer(
-      duration: CapyMotion.resolve(context, CapyMotion.colorMorph),
+    return AnimatedContainer(
+      duration: CapyMotion.resolve(context, CapyMotion.fast),
       curve: CapyMotion.enter,
-      width: widget.width,
-      height: widget.height,
-      padding: widget.padding,
+      width: width,
+      height: height,
+      padding: padding,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: radius,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [topHi, bg, botShade],
+          colors: pressed ? [botShade, bg, topHi] : [topHi, bg, botShade],
           stops: const [0.0, 0.45, 1.0],
         ),
         border: Border.all(
-          color: widget.variant == ClaySurfaceVariant.dark
+          color: variant == ClaySurfaceVariant.dark
               ? const Color(0x336D8C73)
               : const Color(0xCCFFFFFF),
           width: 1.2,
@@ -107,38 +205,31 @@ class _ClayCardState extends State<ClayCard> {
         boxShadow: [
           BoxShadow(
             color: shadow,
-            offset: Offset(0, _pressed ? 4 : 10),
-            blurRadius: _pressed ? 10 : 20,
+            offset: Offset(0, pressed ? 2 : 10),
+            blurRadius: pressed ? 5 : 20,
             spreadRadius: -2,
           ),
         ],
       ),
-      child: widget.child,
+      child: child,
     );
+  }
 
-    if (widget.onTap == null) return box;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTapUp: (_) => setState(() => _pressed = false),
-      onTap: () {
-        (widget.soundService ?? SoundHapticService.instance).playClick();
-        widget.onTap?.call();
-      },
-      child: AnimatedScale(
-        scale: _pressed ? 0.975 : 1.0,
-        duration: duration,
-        curve: CapyMotion.enter,
-        child: box,
-      ),
+  @override
+  Widget build(BuildContext context) {
+    if (onTap == null) return _buildSurface(context, false);
+    return ClayPressable(
+      onTap: onTap,
+      soundService: soundService,
+      pressedScale: 0.96,
+      pressedTranslateY: 2.0,
+      builder: _buildSurface,
     );
   }
 }
 
-/// Tactile Claymorphism CTA Button (touch target >= 48dp, click SFX + micro-press).
-class ClayButton extends StatefulWidget {
+/// Tactile Claymorphism CTA Button (touch target >= 48dp, click SFX + clay squish).
+class ClayButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final ClayButtonVariant variant;
@@ -161,17 +252,10 @@ class ClayButton extends StatefulWidget {
           'Button touch height must be at least 48dp',
         );
 
-  @override
-  State<ClayButton> createState() => _ClayButtonState();
-}
-
-class _ClayButtonState extends State<ClayButton> {
-  bool _pressed = false;
-
-  bool get _enabled => widget.onPressed != null && !widget.isLoading;
+  bool get _enabled => onPressed != null && !isLoading;
 
   (Color top, Color mid, Color bot, Color fg, Color shadow) _colors() =>
-      switch (widget.variant) {
+      switch (variant) {
         ClayButtonVariant.primary => (
             const Color(0xFF3E5E4A),
             CapyColors.primaryForest,
@@ -210,83 +294,73 @@ class _ClayButtonState extends State<ClayButton> {
     return Semantics(
       button: true,
       enabled: _enabled,
-      label: widget.label,
-      child: GestureDetector(
-        onTapDown: _enabled ? (_) => setState(() => _pressed = true) : null,
-        onTapCancel: _enabled ? () => setState(() => _pressed = false) : null,
-        onTapUp: _enabled ? (_) => setState(() => _pressed = false) : null,
-        onTap: _enabled
-            ? () {
-                (widget.soundService ?? SoundHapticService.instance)
-                    .playClick();
-                widget.onPressed?.call();
-              }
-            : null,
-        child: AnimatedScale(
-          scale: _pressed ? 0.97 : 1.0,
+      label: label,
+      child: ClayPressable(
+        onTap: _enabled ? onPressed : null,
+        soundService: soundService,
+        pressedScale: 0.935,
+        pressedTranslateY: 2.5,
+        builder: (context, pressed) => AnimatedOpacity(
+          opacity: _enabled ? 1.0 : 0.55,
           duration: duration,
-          curve: CapyMotion.enter,
-          child: AnimatedOpacity(
-            opacity: _enabled ? 1.0 : 0.55,
+          child: AnimatedContainer(
             duration: duration,
-            child: Container(
-              height: widget.height,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(CapyRadii.button),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [top, mid, bot],
-                ),
-                border: Border.all(
-                  color: widget.variant == ClayButtonVariant.primary
-                      ? const Color(0x446D8C73)
-                      : const Color(0xCCFFFFFF),
-                  width: 1.1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: shadow,
-                    offset: Offset(0, _pressed ? 3 : 8),
-                    blurRadius: _pressed ? 8 : 16,
-                    spreadRadius: -2,
-                  ),
-                ],
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(CapyRadii.button),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: pressed ? [bot, mid, top] : [top, mid, bot],
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  if (widget.isLoading)
-                    SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(fg),
-                      ),
-                    )
-                  else ...[
-                    if (widget.leading != null) ...[
-                      widget.leading!,
-                      const SizedBox(width: 8),
-                    ],
-                    Flexible(
-                      child: Text(
-                        widget.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: fg,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
+              border: Border.all(
+                color: variant == ClayButtonVariant.primary
+                    ? const Color(0x446D8C73)
+                    : const Color(0xCCFFFFFF),
+                width: 1.1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: shadow,
+                  offset: Offset(0, pressed ? 1 : 8),
+                  blurRadius: pressed ? 4 : 16,
+                  spreadRadius: -2,
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                if (isLoading)
+                  SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(fg),
+                    ),
+                  )
+                else ...[
+                  if (leading != null) ...[
+                    leading!,
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: fg,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),
@@ -439,12 +513,12 @@ class ClayChip extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
-      child: GestureDetector(
-        onTap: () {
-          (soundService ?? SoundHapticService.instance).playClick();
-          onTap();
-        },
-        child: AnimatedContainer(
+      child: ClayPressable(
+        onTap: onTap,
+        soundService: soundService,
+        pressedScale: 0.92,
+        pressedTranslateY: 2.0,
+        builder: (context, pressed) => AnimatedContainer(
           duration: duration,
           curve: CapyMotion.enter,
           constraints: const BoxConstraints(minHeight: 36),
@@ -457,7 +531,7 @@ class ClayChip extends StatelessWidget {
                   ? const Color(0x446D8C73)
                   : const Color(0xCCFFFFFF),
             ),
-            boxShadow: selected
+            boxShadow: selected && !pressed
                 ? const [
                     BoxShadow(
                       color: Color(0x33314C3B),

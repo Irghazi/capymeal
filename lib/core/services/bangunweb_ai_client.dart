@@ -33,22 +33,29 @@ class BangunWebAiClient {
     'AI_MODEL',
     defaultValue: 'deepseek-v4.1-flash',
   );
+  static const String _envVisionModel = String.fromEnvironment(
+    'AI_VISION_MODEL',
+    defaultValue: 'gemini-2.5-flash',
+  );
   static const String _envPrimaryKey = String.fromEnvironment('AI_API_KEY');
   static const String _envBackupKeys =
       String.fromEnvironment('AI_BACKUP_API_KEYS');
 
   final String baseUrl;
   final String model;
+  final String visionModel;
   final List<String> apiKeys;
   final AiHttpPost _post;
 
   BangunWebAiClient({
     String? baseUrl,
     String? model,
+    String? visionModel,
     List<String>? apiKeys,
     AiHttpPost? post,
   })  : baseUrl = (baseUrl ?? _envBaseUrl).replaceAll(RegExp(r'/+$'), ''),
         model = model ?? _envModel,
+        visionModel = visionModel ?? _envVisionModel,
         apiKeys = apiKeys ?? _resolveEnvKeys(),
         _post = post ?? _defaultPost;
 
@@ -69,18 +76,25 @@ class BangunWebAiClient {
   }
 
   /// Sends a chat completion request, rotating through all configured keys on failure.
+  /// Defaults to `maxTokens: 2048` so reasoning models (`deepseek-v4.1-flash`) never
+  /// exhaust their output budget inside `reasoning_content` before producing `content`.
   Future<String?> completeChat({
     required List<Map<String, dynamic>> messages,
+    String? modelOverride,
     double temperature = 0.4,
-    int maxTokens = 700,
+    int maxTokens = 2048,
     bool expectJson = false,
-    Duration timeout = const Duration(seconds: 12),
+    Duration timeout = const Duration(seconds: 25),
   }) async {
     if (apiKeys.isEmpty) return null;
 
+    final targetModel =
+        (modelOverride != null && modelOverride.trim().isNotEmpty)
+            ? modelOverride.trim()
+            : model;
     final url = Uri.parse('$baseUrl/chat/completions');
     final payload = <String, dynamic>{
-      'model': model,
+      'model': targetModel,
       'messages': messages,
       'temperature': temperature,
       'max_tokens': maxTokens,
@@ -110,10 +124,10 @@ class BangunWebAiClient {
           if (content != null && content.isNotEmpty) return content;
         }
         debugPrint(
-          'BangunWebAI status ${response.statusCode}, mencoba kunci cadangan...',
+          'BangunWebAI ($targetModel) status ${response.statusCode}, mencoba kunci cadangan...',
         );
       } catch (e) {
-        debugPrint('BangunWebAI error ($e), mencoba kunci cadangan...');
+        debugPrint('BangunWebAI ($targetModel) error ($e), mencoba kunci cadangan...');
       }
     }
     return null;

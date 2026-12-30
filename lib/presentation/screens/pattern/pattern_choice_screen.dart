@@ -62,7 +62,6 @@ class _PatternChoiceScreenState extends State<PatternChoiceScreen> {
   }
 
   void _openHistorySheet() {
-    _sfx.playClick();
     final history = widget.controller.evaluationHistory;
     showModalBottomSheet<void>(
       context: context,
@@ -247,16 +246,21 @@ class _PatternChoiceScreenState extends State<PatternChoiceScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  GestureDetector(
+                  ClayPressable(
+                    soundService: _sfx,
+                    pressedScale: 0.92,
+                    pressedTranslateY: 2.0,
                     onTap: _openHistorySheet,
-                    child: Container(
+                    builder: (_, pressed) => Container(
                       constraints: const BoxConstraints(minHeight: 40),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: CapyColors.surfaceRaised,
+                        color: pressed
+                            ? CapyColors.borderHairline
+                            : CapyColors.surfaceRaised,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: const Color(0xCCFFFFFF)),
                       ),
@@ -535,16 +539,18 @@ class _PatternChoiceScreenState extends State<PatternChoiceScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        GestureDetector(
+                        ClayPressable(
+                          soundService: _sfx,
+                          pressedScale: 0.92,
+                          pressedTranslateY: 1.5,
                           onTap: () {
-                            _sfx.playClick();
                             setState(() {
                               _inspectedPatternId = null;
                               _savedFeedback = null;
                             });
                             widget.controller.resetPriorities();
                           },
-                          child: const Padding(
+                          builder: (_, _) => const Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: 6,
                               vertical: 4,

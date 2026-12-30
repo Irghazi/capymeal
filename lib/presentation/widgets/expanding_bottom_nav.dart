@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/services/sound_haptic_service.dart';
 import '../../core/theme/capymeal_tokens.dart';
+import 'clay_components.dart';
 
 enum CapyNavTab { beranda, pola, scan, resep, kapi, atur }
 
@@ -129,14 +130,12 @@ class ExpandingBottomNav extends StatelessWidget {
                     button: true,
                     selected: isSelected,
                     label: item.label,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        (soundService ?? SoundHapticService.instance)
-                            .playClick();
-                        onSelect(item.tab);
-                      },
-                      child: AnimatedContainer(
+                    child: ClayPressable(
+                      onTap: () => onSelect(item.tab),
+                      soundService: soundService,
+                      pressedScale: 0.91,
+                      pressedTranslateY: 2.0,
+                      builder: (context, pressed) => AnimatedContainer(
                         duration: duration,
                         curve: CapyMotion.enter,
                         width: isSelected ? maxActiveWidth : inactiveWidth,
@@ -148,25 +147,37 @@ class ExpandingBottomNav extends StatelessWidget {
                           borderRadius:
                               BorderRadius.circular(isSelected ? 22 : 20),
                           gradient: isSelected
-                              ? const LinearGradient(
+                              ? LinearGradient(
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
-                                  colors: [
-                                    Color(0xFF3E5E4A),
-                                    CapyColors.primaryForest,
-                                    Color(0xFF203427),
-                                  ],
+                                  colors: pressed
+                                      ? const [
+                                          Color(0xFF203427),
+                                          CapyColors.primaryForest,
+                                          Color(0xFF3E5E4A),
+                                        ]
+                                      : const [
+                                          Color(0xFF3E5E4A),
+                                          CapyColors.primaryForest,
+                                          Color(0xFF203427),
+                                        ],
                                 )
-                              : const LinearGradient(
+                              : LinearGradient(
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
-                                  colors: [
-                                    Color(0xFFF6F3EB),
-                                    CapyColors.surfaceRaised,
-                                    Color(0xFFE5DFD2),
-                                  ],
+                                  colors: pressed
+                                      ? const [
+                                          Color(0xFFE5DFD2),
+                                          CapyColors.surfaceRaised,
+                                          Color(0xFFF6F3EB),
+                                        ]
+                                      : const [
+                                          Color(0xFFF6F3EB),
+                                          CapyColors.surfaceRaised,
+                                          Color(0xFFE5DFD2),
+                                        ],
                                 ),
-                          boxShadow: isSelected
+                          boxShadow: isSelected && !pressed
                               ? const [
                                   BoxShadow(
                                     color: Color(0x38314C3B),
