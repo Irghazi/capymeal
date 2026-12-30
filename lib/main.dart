@@ -6,6 +6,7 @@ import 'core/services/reminder_service.dart';
 import 'core/services/sound_haptic_service.dart';
 import 'core/theme/capymeal_tokens.dart';
 import 'data/services/capymeal_ai_service.dart';
+import 'data/services/open_dataset_service.dart';
 import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/auth/register_screen.dart';
 import 'presentation/screens/chat/kapi_chat_screen.dart';
@@ -25,6 +26,7 @@ import 'presentation/widgets/expanding_bottom_nav.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await OpenDatasetService.instance.init();
   await FirebaseBootstrap.initialize();
   await SoundHapticService.instance.init();
   await ReminderService.instance.init();

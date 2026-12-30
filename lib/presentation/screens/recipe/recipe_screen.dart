@@ -5,6 +5,7 @@ import '../../../core/theme/capymeal_tokens.dart';
 import '../../../data/models/models.dart';
 import '../../../data/seed/master_seed_data.dart';
 import '../../../data/services/capymeal_ai_service.dart';
+import '../../../data/services/open_dataset_service.dart';
 import '../../../domain/domain.dart';
 import '../../state/capymeal_session_controller.dart';
 import '../../state/daily_tracker_controller.dart';
@@ -41,9 +42,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
   bool _showSteps = false;
   String? _feedback;
 
-  late final Map<String, FoodItem> _catalog = {
-    for (final f in MasterSeedData.foodItems) f.id: f,
-  };
+  Map<String, FoodItem> get _catalog => OpenDatasetService.instance.foodCatalog;
 
   SoundHapticService get _sfx =>
       widget.soundService ?? SoundHapticService.instance;
@@ -101,9 +100,9 @@ class _RecipeScreenState extends State<RecipeScreen> {
   Future<void> _openAddIngredientModal() async {
     final constraints = widget.sessionController.profile?.healthConstraints ??
         const <String>[];
-    final available = MasterSeedData.foodItems
+    final available = OpenDatasetService.instance.allFoods
         .where((f) => f.isSafeFor(constraints) && !_fridgeIds.contains(f.id))
-        .take(12)
+        .take(18)
         .toList();
 
     await ClayModal.show<void>(

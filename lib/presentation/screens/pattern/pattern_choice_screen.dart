@@ -5,6 +5,7 @@ import '../../../core/theme/capymeal_tokens.dart';
 import '../../../data/models/models.dart';
 import '../../state/capymeal_session_controller.dart';
 import '../../widgets/clay_components.dart';
+import '../../widgets/open_dataset_modal.dart';
 
 /// Screen `05_Pola_Pilihan` — Clean Bento Recommendation & Live What-If Re-ranking.
 class PatternChoiceScreen extends StatefulWidget {
@@ -101,6 +102,16 @@ class _PatternChoiceScreenState extends State<PatternChoiceScreen> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+              ClayButton(
+                label: 'Lihat 100 Data Uji Terbuka',
+                variant: ClayButtonVariant.sage,
+                soundService: _sfx,
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  OpenDatasetModal.show(context, soundService: _sfx);
+                },
               ),
               const SizedBox(height: 12),
               if (history.isEmpty)

@@ -1,0 +1,121 @@
+tkpi_id,food_name,category_tkpi,unit_basis,energy_kcal,protein_g,fat_g,carbohydrate_g,fiber_g,sodium_mg,calcium_mg,iron_mg,vitamin_c_mg,completeness_score,source,source_url
+tkpi_0026,Nasi beras merah,serealia,per 100g,149.0,2.8,0.4,32.5,0.3,5.0,6.0,0.8,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0022,Nasi,serealia,per 100g,180.0,3.0,0.3,39.8,0.2,1.0,25.0,0.4,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0030,Nasi jagung,serealia,per 100g,357.0,8.8,0.5,79.5,6.2,2.0,5.0,0.6,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0031,"Jagung muda, rebus",serealia,per 100g,142.0,5.0,0.7,30.3,0.8,5.0,5.0,0.8,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0033,"Jagung kuning pipil, rebus",serealia,per 100g,154.0,3.8,3.5,28.4,0.7,5.0,7.0,0.5,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0110,Nasi gemuk,serealia,per 100g,192.0,3.8,8.8,24.4,0.7,355.0,15.0,1.0,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0111,Nasi gurih,serealia,per 100g,190.0,4.7,7.5,26.0,0.7,296.0,12.0,0.8,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0112,Nasi minyak,serealia,per 100g,207.0,3.5,5.0,37.1,0.8,74.0,26.0,1.5,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0023,Nasi tim,serealia,per 100g,120.0,2.4,0.4,26.0,0.5,0.0,3.0,0.4,0.0,0.8636,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0105,Mie aceh rebus,serealia,per 100g,113.0,3.0,3.2,18.1,0.0,191.0,22.0,1.4,0.0,0.8636,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0004,"Beras hitam, mentah (Rice, raw)",serealia,per 100g,351.0,8.0,1.3,76.9,20.1,15.0,6.0,0.1,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0007,"Beras ketan hitam tumbuk, mentah (Glutinous rice, black, husk,raw)",serealia,per 100g,360.0,8.0,2.3,74.5,1.0,11.0,10.0,6.2,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0008,"Beras ketan putih tumbuk, mentah (Glutinous rice, white, husk,raw)",serealia,per 100g,361.0,7.4,0.8,78.4,0.4,3.0,13.0,3.4,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0013,"Beras tumbuk merah, mentah (Rice, brown with husk, raw)",serealia,per 100g,352.0,7.3,0.9,76.2,0.8,10.0,15.0,4.2,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0015,"Jagung muda, kuning, mentah (Corn,baby, yellow, raw)",serealia,per 100g,147.0,5.1,0.7,31.5,1.3,5.0,6.0,1.1,9.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0024,Tapai beras,serealia,per 100g,99.0,1.7,0.3,22.4,0.0,26.0,4.0,0.0,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0025,"Tepung beras, mentah",serealia,per 100g,353.0,7.0,0.5,80.0,2.4,5.0,5.0,0.8,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0045,Roti putih,serealia,per 100g,248.0,8.0,1.2,50.0,9.1,530.0,10.0,1.5,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0138,"Batatas kelapa, ubi, segar",umbi berpati,per 100g,89.0,1.1,0.1,21.0,4.0,20.0,0.0,0.2,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0143,"Gadung, ubi, segar (Asiatic bitter yam, fresh)",umbi berpati,per 100g,100.0,0.9,0.3,23.5,2.1,8.0,79.0,0.9,2.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0145,"Gembili, ubi, segar (Lesser yam, fresh)",umbi berpati,per 100g,131.0,1.1,0.2,31.3,1.1,10.0,14.0,0.6,4.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0146,"Hofa/Ubi hutan, segar",umbi berpati,per 100g,127.0,1.2,0.5,29.5,3.4,3.0,30.0,0.7,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0147,"Kaburan, ubi, segar (Lesser yam, fresh)",umbi berpati,per 100g,133.0,1.0,0.2,32.2,0.7,10.0,65.0,0.6,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0148,"Kentang, segar (Yam, fresh)",umbi berpati,per 100g,62.0,2.1,0.2,13.5,0.5,7.0,63.0,0.7,21.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0150,"Keribang, ubi, segar",umbi berpati,per 100g,137.0,1.3,1.1,29.8,0.6,10.0,45.0,0.8,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0151,"Ketela pohon/ singkong, segar (Cassava, fresh)",umbi berpati,per 100g,154.0,1.0,0.3,36.8,0.9,2.0,77.0,1.1,31.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0163,"Ubi jalar, kuning, segar (Sweet potato, yellowish, fresh)",umbi berpati,per 100g,119.0,0.5,0.4,25.1,4.2,3.0,30.0,0.4,21.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0164,"Ubi jalar manis, segar (Cassava starch, fresh)",umbi berpati,per 100g,83.0,1.5,0.2,18.8,0.6,52.0,27.0,2.1,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0744,"Ayam, hati, segar (Chicken liver, raw)",daging,per 100g,261.0,27.4,16.1,1.6,0.0,1068.0,118.0,15.8,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0739,"Anak sapi, daging, kurus, segar (Veal, meat, high fat, fresh)",daging,per 100g,174.0,19.6,10.0,0.0,0.0,96.0,11.0,2.9,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0740,"Anak sapi, daging, sedang, segar (Veal, meat, fresh)",daging,per 100g,190.0,19.1,12.0,0.0,0.0,99.0,11.0,2.9,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0742,"Ayam, daging, segar (Chicken, meat, fresh)",daging,per 100g,298.0,18.2,25.0,0.0,0.0,109.0,14.0,1.5,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0760,"Sapi, babat, segar (Tripe, fresh)",daging,per 100g,108.0,17.6,4.2,0.0,0.0,147.0,12.0,1.0,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0761,"Sapi, daging, gemuk, segar (Beef, high fat, fresh)",daging,per 100g,273.0,17.5,22.0,0.0,0.0,93.0,10.0,2.6,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0762,"Sapi, daging, kurus, segar (Beef, low fat, fresh)",daging,per 100g,174.0,19.6,10.0,0.0,0.0,83.0,11.0,2.9,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0763,"Sapi, daging, lemak sedang, segar (Beef, medium fat, fresh)",daging,per 100g,201.0,18.8,14.0,0.0,0.0,105.0,11.0,2.8,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0768,"Sapi, liver, segar (Liver, beef, fresh)",daging,per 100g,132.0,19.7,3.2,6.0,0.0,110.0,7.0,6.6,31.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0769,"Sapi, otak, segar (Brain, beef, fresh)",daging,per 100g,123.0,10.4,8.6,0.8,0.0,112.0,16.0,3.6,18.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0792,"Ayam goreng church texas, dada",daging,per 100g,338.0,35.2,20.6,0.4,0.0,800.0,79.0,5.6,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0793,"Ayam goreng church,texas paha",daging,per 100g,287.0,31.0,15.7,1.7,0.0,723.0,99.0,4.1,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0794,"Ayam goreng church texas, sayap",daging,per 100g,295.0,34.0,16.0,1.5,0.0,771.0,81.0,3.0,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0796,"Ayam goreng kentucky, dada",daging,per 100g,298.0,34.2,16.8,0.1,0.0,741.0,90.0,5.5,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0797,"Ayam goreng Kentucky, paha",daging,per 100g,286.0,32.1,16.1,1.1,0.0,746.0,89.0,6.9,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0798,"Ayam  goreng Kentucky,sayap",daging,per 100g,297.0,35.9,15.2,1.6,0.0,807.0,103.0,4.4,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0864,"Ikan balong, segar",ikan/kerang/udang dll,per 100g,107.0,16.5,3.9,1.5,0.0,86.0,54.0,2.0,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0865,"Ikan bambangan, segar (Humphead Snapper, fresh)",ikan/kerang/udang dll,per 100g,112.0,20.0,1.3,3.7,0.0,148.0,98.0,3.0,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0867,"Ikan banjar, segar",ikan/kerang/udang dll,per 100g,111.0,19.4,0.9,4.8,0.0,99.0,68.0,7.3,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0907,"Ikan mujahir, segar (Mozambique tilapia, fresh)",ikan/kerang/udang dll,per 100g,89.0,18.7,1.0,0.0,0.0,51.0,96.0,1.5,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0919,"Ikan sidat, segar (Shortfin Eel, fresh)",ikan/kerang/udang dll,per 100g,81.0,11.4,1.9,3.8,0.0,46.0,118.0,3.0,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0927,"Ikan teri, segar (Anchovies, fresh)",ikan/kerang/udang dll,per 100g,74.0,10.3,1.4,4.1,0.0,554.0,972.0,3.9,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0963,Ikan mujahir goreng,ikan/kerang/udang dll,per 100g,416.0,46.9,23.9,0.0,0.0,54.0,346.0,0.9,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0863,"Ikan bader, segar (Silver barb, fresh)",ikan/kerang/udang dll,per 100g,193.0,19.0,13.0,0.0,0.0,118.0,48.0,0.4,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0866,"Ikan bandeng, segar (Milkfish, raw)",ikan/kerang/udang dll,per 100g,123.0,20.0,4.8,0.0,0.0,67.0,20.0,2.0,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0868,"Ikan baronang, segar (Golden-lined spinefoot, fresh)",ikan/kerang/udang dll,per 100g,78.0,14.5,0.6,3.7,0.0,26.0,26.0,3.8,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0871,"Ikan bawal, segar (Silver Pomfret, fresh)",ikan/kerang/udang dll,per 100g,91.0,19.0,1.7,0.0,0.0,129.0,20.0,2.0,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0878,"Ikan cakalang, segar (Scipjack tuna, fresh)",ikan/kerang/udang dll,per 100g,107.0,19.6,0.7,5.5,0.0,66.0,23.0,2.9,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0895,"Ikan keru-keru, segar (Puffers, fresh)",ikan/kerang/udang dll,per 100g,93.0,16.5,2.1,0.8,0.0,137.0,65.0,2.4,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0905,"Ikan mas, segar (Common carp, fresh)",ikan/kerang/udang dll,per 100g,86.0,16.0,2.0,0.0,0.0,65.0,20.0,2.0,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0917,"Ikan selar, segar (Scadfish, fresh)",ikan/kerang/udang dll,per 100g,100.0,18.8,2.2,0.0,0.0,43.0,40.0,0.5,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0924,"Ikan tembang, segar (Bonga shad, fresh)",ikan/kerang/udang dll,per 100g,204.0,16.0,15.0,0.0,0.0,341.0,20.0,2.0,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0939,"Rebon, udang kecil, segar",ikan/kerang/udang dll,per 100g,81.0,16.2,1.2,0.7,0.0,169.0,757.0,2.2,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0943,"Udang, segar (Shrimp, fresh)",ikan/kerang/udang dll,per 100g,91.0,21.0,0.2,0.1,0.0,178.0,136.0,8.0,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1039,"Telur ayam ras, segar (Domestic chicken, egg, fresh)",telur,per 100g,154.0,12.4,10.8,0.7,0.0,142.0,86.0,3.0,0.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1038,"Telur ayam kampung, segar (Feral chicken, egg, fresh)",telur,per 100g,174.0,10.8,14.0,1.2,0.0,190.0,68.0,4.9,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1040,"Telur ayam ras, bagian kuning, segar (Domestic chicken, egg, yolk, raw)",telur,per 100g,355.0,16.3,31.9,0.7,0.0,111.0,147.0,7.2,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1041,"Telur aAyam ras, bagian putih, segar (Domestic chicken, egg, white, raw)",telur,per 100g,50.0,10.8,0.0,0.8,0.0,164.0,6.0,0.2,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1043,"Telur bebek, bagian kuning, segar (Duck, egg, yolk, fresh)",telur,per 100g,386.0,17.0,35.0,0.8,0.0,106.0,150.0,7.0,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1044,"Telur bebek, bagian putih, segar (Duck, egg, white, fresh)",telur,per 100g,54.0,11.0,0.0,0.8,0.0,184.0,21.0,0.1,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1045,"Telur bebek tambak, segar (Domestic duck, egg, fresh)",telur,per 100g,187.0,10.9,12.4,7.9,0.0,209.0,64.0,5.4,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1047,"Telur penyu, segar (Turtle, egg)",telur,per 100g,136.0,8.6,10.1,2.7,0.0,478.0,66.0,3.4,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0301,"kacang hijau, rebus",kacang-kacangan,per 100g,109.0,8.7,0.5,18.3,1.5,447.0,95.0,1.5,3.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0303,"Kacang kedelai, rebus",kacang-kacangan,per 100g,189.0,20.2,8.2,12.7,1.6,181.0,91.0,3.9,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0314,"Ampas tahu, kering",kacang-kacangan,per 100g,414.0,26.6,18.3,41.3,0.0,45.0,19.0,4.0,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0358,Tahu goreng,kacang-kacangan,per 100g,115.0,9.7,8.5,2.5,0.1,7.0,229.0,4.1,0.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0255,"Kacang gude, biji, segar (Pigeon pea, raw)",kacang-kacangan,per 100g,114.0,7.0,0.6,20.8,4.4,4.0,3.0,1.5,43.0,0.8636,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0260,"Kacang kapri, segar (Pea)",kacang-kacangan,per 100g,98.0,6.7,0.4,17.7,6.2,6.0,22.0,1.9,26.0,0.8636,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0271,"Kacang merah, segar (Kidney bean, fresh)",kacang-kacangan,per 100g,171.0,11.0,2.2,28.0,2.1,7.0,293.0,3.7,0.0,0.8636,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0372,"Tempe kedelai murni, goreng",kacang-kacangan,per 100g,350.0,24.5,26.6,10.4,4.2,22.0,202.0,4.9,0.0,0.8636,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0379,Tempe pasar goreng,kacang-kacangan,per 100g,336.0,20.0,28.0,7.8,3.4,20.0,156.0,3.0,0.0,0.8636,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0250,"Kacang bogor, segar (Bambara groundnut, fresh)",kacang-kacangan,per 100g,165.0,7.7,3.1,27.4,2.5,6.0,96.0,5.3,0.0,0.8182,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0252,"Kacang ercis, segar (Pea)",kacang-kacangan,per 100g,129.0,12.4,0.7,18.3,28.6,4.0,40.0,2.3,0.0,0.8182,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0262,"Kacang kedelai, segar (Soya bean, fresh)",kacang-kacangan,per 100g,286.0,30.2,15.6,30.1,2.9,28.0,196.0,6.9,0.0,0.8182,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0272,"Kacang mete/biji jambu monyet, segar (Cashew nut, mentah)",kacang-kacangan,per 100g,616.0,16.3,48.4,28.7,0.9,26.0,26.0,3.8,0.0,0.8182,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0300,"Kacang gude, rebus",kacang-kacangan,per 100g,147.0,9.0,0.5,27.5,3.4,14.0,50.0,2.0,0.0,0.8182,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0305,"Kacang merah segar, rebus",kacang-kacangan,per 100g,144.0,10.0,1.0,24.7,3.5,6.0,144.0,2.8,0.0,0.8182,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0306,"Kacang mete/biji jambu monyet, goreng",kacang-kacangan,per 100g,629.0,20.4,56.3,19.8,1.1,13.0,502.0,8.0,0.0,0.8182,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0395,"Buncis, segar (Green bean, fresh)",sayuran,per 100g,34.0,2.4,0.3,7.2,1.9,8.0,101.0,0.7,11.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0415,"Daun kacang panjang, segar (Yard-long bean, leaf, fresh)",sayuran,per 100g,30.0,3.1,0.3,5.8,1.7,7.0,200.0,4.5,30.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0424,"Daun kol sawi, segar (Indian mustard, fresh)",sayuran,per 100g,22.0,2.1,0.5,3.6,0.9,19.0,200.0,3.2,3.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0453,"Daun singkong, segar (Casava, leaf, fresh)",sayuran,per 100g,50.0,6.2,1.1,7.1,2.4,17.0,166.0,1.3,103.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0461,"Daun ubi merah, segar (Sweet potato, redish, leaf, freah)",sayuran,per 100g,48.0,3.0,0.3,10.8,1.4,33.0,80.0,6.4,27.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0467,"Jagung muda / semi, segar (Baby corn, fresh)",sayuran,per 100g,35.0,2.2,0.1,7.4,1.9,353.0,7.0,0.5,8.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0474,"Jantung pisang, segar (Banana, flower, fresh)",sayuran,per 100g,32.0,1.2,0.3,7.1,3.2,3.0,30.0,0.1,10.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0524,"Sawi putih / pecai, segar (Pak choi, fresh)",sayuran,per 100g,9.0,1.0,0.1,1.7,0.8,5.0,56.0,1.1,3.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0549,"Bayam, kukus",sayuran,per 100g,30.0,1.3,0.7,5.8,1.2,15.0,239.0,5.7,32.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0550,"Bayam ,rebus",sayuran,per 100g,23.0,1.2,0.6,3.7,1.1,16.0,150.0,0.5,19.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0552,"Daun kacang panjang, kukus",sayuran,per 100g,40.0,3.7,0.3,8.0,1.8,6.0,111.0,3.7,11.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0559,"Kacang panjang ,kukus",sayuran,per 100g,39.0,3.0,0.6,7.6,1.7,28.0,100.0,1.2,20.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0560,"Kacang panjang, rebus",sayuran,per 100g,30.0,2.3,0.4,5.8,1.4,24.0,71.0,0.8,15.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0561,"Kangkung, kukus",sayuran,per 100g,30.0,3.2,0.7,4.7,1.8,45.0,70.0,4.4,11.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0562,"Kangkung, rebus",sayuran,per 100g,22.0,2.5,0.6,3.1,1.2,31.0,50.0,3.5,13.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0568,"Wortel, rebus",sayuran,per 100g,28.0,0.7,0.5,6.3,0.8,41.0,46.0,0.6,12.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0713,"Sawo Manila, segar (Sapodilla, manila, fresh)",buah,per 100g,92.0,0.5,1.1,22.4,9.5,26.0,25.0,1.0,21.0,0.9545,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0612,"Apel malang, segar (Apel, green, fresh)",buah,per 100g,57.0,0.5,0.4,12.8,0.8,4.0,9.0,0.6,5.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0613,"Apel, segar",buah,per 100g,58.0,0.3,0.4,14.9,2.6,2.0,6.0,0.3,5.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0644,"Jeruk bali, segar (Pummelo, fresh)",buah,per 100g,48.0,0.6,0.2,12.4,0.8,21.0,23.0,0.5,43.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0647,"Jeruk Kalamansi, segar",buah,per 100g,39.0,0.3,0.3,8.9,2.3,3.0,42.0,0.5,30.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0648,"Jeruk manis, segar (orange, fresh)",buah,per 100g,45.0,0.9,0.2,11.2,1.4,4.0,33.0,0.4,49.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0649,"Jeruk nipis, segar (Lime, fresh)",buah,per 100g,44.0,0.5,0.2,10.0,0.4,3.0,18.0,0.2,20.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0650,"Jeruk ragi, segar",buah,per 100g,49.0,0.7,0.2,11.1,0.5,4.0,36.0,0.7,30.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0665,"Mangga gedung, segar (Mango, gedung, fresh)",buah,per 100g,44.0,0.7,0.2,11.2,1.6,2.0,13.0,0.2,30.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0666,"Mangga golek, segar (Mango, golek, fresh)",buah,per 100g,63.0,0.5,0.2,16.7,2.3,3.0,14.0,0.7,65.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0667,"Mangga harumanis, segar (Mango, harumanis, fresh)",buah,per 100g,46.0,0.4,0.2,11.9,1.7,2.0,15.0,0.2,6.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_0668,"Mangga indramayu, segar (Mango, indramayu, fresh)",buah,per 100g,72.0,0.8,0.2,18.7,2.5,3.0,13.0,1.9,16.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1058,"Susu kambing, segar",susu,per 100g,64.0,4.3,2.3,6.6,0.0,35.0,98.0,2.7,1.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1061,"Susu sapi, segar",susu,per 100g,61.0,3.2,3.5,4.3,0.0,36.0,143.0,1.7,1.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1064,Keju,susu,per 100g,326.0,22.8,20.3,13.1,0.0,1410.0,777.0,1.5,1.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1066,"Susu asam untuk bayi, bubuk",susu,per 100g,418.0,19.0,9.0,65.5,0.0,188.0,800.0,7.0,30.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1067,Susu bubuk,susu,per 100g,513.0,24.6,30.0,36.2,0.0,380.0,904.0,0.6,6.0,0.9091,TKPI,https://www.panganku.org/id-ID/view
+tkpi_1068,Susu kental manis,susu,per 100g,343.0,8.2,10.0,55.0,0.0,150.0,275.0,0.2,1.0,0.9091,TKPI,https://www.panganku.org/id-ID/view

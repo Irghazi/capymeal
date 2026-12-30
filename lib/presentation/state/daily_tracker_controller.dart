@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/daily_tracker_repository.dart';
 import '../../data/seed/master_seed_data.dart';
+import '../../data/services/open_dataset_service.dart';
 import '../../domain/domain.dart';
 
 /// Manages daily calorie/macro tracking, optimistic meal check-off, Tukar Lauk,
@@ -22,9 +23,7 @@ class DailyTrackerController extends ChangeNotifier {
   String? _loadedUid;
   String? _loadedDateId;
 
-  late final Map<String, FoodItem> _catalog = {
-    for (final item in MasterSeedData.foodItems) item.id: item,
-  };
+  Map<String, FoodItem> get _catalog => OpenDatasetService.instance.foodCatalog;
 
   DailyTrackerController({
     DailyTrackerRepository? repo,
@@ -249,8 +248,8 @@ class DailyTrackerController extends ChangeNotifier {
     );
     if (curated.isNotEmpty) return curated;
 
-    // Fallback: safe same-category local foods if curated list is empty.
-    return MasterSeedData.foodItems
+    // Fallback: safe same-category local/TKPI foods if curated list is empty.
+    return OpenDatasetService.instance.allFoods
         .where(
           (f) =>
               f.id != source.id &&

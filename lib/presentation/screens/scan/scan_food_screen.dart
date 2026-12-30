@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/services/sound_haptic_service.dart';
 import '../../../core/theme/capymeal_tokens.dart';
 import '../../../data/models/models.dart';
-import '../../../data/seed/master_seed_data.dart';
 import '../../../data/services/capymeal_ai_service.dart';
+import '../../../data/services/open_dataset_service.dart';
 import '../../state/capymeal_session_controller.dart';
 import '../../state/daily_tracker_controller.dart';
 import '../../widgets/clay_components.dart';
@@ -111,7 +111,7 @@ class _ScanFoodScreenState extends State<ScanFoodScreen> {
   Future<void> _openAddItemModal() async {
     final profile = widget.sessionController.profile;
     if (profile == null) return;
-    final safeFoods = MasterSeedData.foodItems
+    final safeFoods = OpenDatasetService.instance.allFoods
         .where((f) => f.isSafeFor(profile.healthConstraints))
         .toList();
     final queryCtrl = TextEditingController();
@@ -124,10 +124,10 @@ class _ScanFoodScreenState extends State<ScanFoodScreen> {
         builder: (ctx, setModalState) {
           final q = queryCtrl.text.trim().toLowerCase();
           final filtered = q.isEmpty
-              ? safeFoods.take(10).toList()
+              ? safeFoods.take(15).toList()
               : safeFoods
                   .where((f) => f.name.toLowerCase().contains(q))
-                  .take(10)
+                  .take(15)
                   .toList();
 
           return Column(

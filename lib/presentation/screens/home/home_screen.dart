@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/services/sound_haptic_service.dart';
 import '../../../core/theme/capymeal_tokens.dart';
 import '../../../data/models/models.dart';
-import '../../../data/seed/master_seed_data.dart';
+import '../../../data/services/open_dataset_service.dart';
 import '../../state/capymeal_session_controller.dart';
 import '../../state/daily_tracker_controller.dart';
 import '../../widgets/clay_components.dart';
@@ -195,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
     FoodItem? selectedFood;
     double urtQty = 1.0;
 
-    final safeFoods = MasterSeedData.foodItems
+    final safeFoods = OpenDatasetService.instance.allFoods
         .where((f) => f.isSafeFor(profile.healthConstraints))
         .toList();
 
@@ -210,10 +210,10 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (ctx, setSheetState) {
           final query = searchCtrl.text.trim().toLowerCase();
           final filtered = query.isEmpty
-              ? safeFoods.take(12).toList()
+              ? safeFoods.take(20).toList()
               : safeFoods
                   .where((f) => f.name.toLowerCase().contains(query))
-                  .take(12)
+                  .take(20)
                   .toList();
 
           return SafeArea(

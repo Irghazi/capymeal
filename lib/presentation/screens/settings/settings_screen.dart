@@ -12,6 +12,7 @@ import '../../state/daily_tracker_controller.dart';
 import '../../widgets/app_update_modal.dart';
 import '../../widgets/clay_components.dart';
 import '../../widgets/clay_modal.dart';
+import '../../widgets/open_dataset_modal.dart';
 
 class _SettingsTile {
   final String title;
@@ -769,6 +770,17 @@ class SettingsScreen extends StatelessWidget {
             iconBg: CapyColors.surfaceSageTint,
             badgeText: syncLabel,
             onTap: () => _openSyncWidgetModal(context),
+          ),
+          _SettingsTile(
+            title: 'Dataset Terbuka',
+            description: '100 profil gizi & 120 pangan TKPI RI',
+            icon: Icons.dataset_outlined,
+            iconBg: CapyColors.surfaceSageTint,
+            badgeText: '100+120',
+            onTap: () => OpenDatasetModal.show(
+              context,
+              soundService: _sfx,
+            ),
           ),
           _SettingsTile(
             title: 'Keluar Akun',

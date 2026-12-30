@@ -1,8 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../services/open_dataset_service.dart';
 import 'master_seed_data.dart';
 
-/// Idempotent Firestore seeder for CapyMeal master collections.
+/// Idempotent Firestore seeder for CapyMeal master collections + bundled open datasets.
 class FirestoreSeeder {
   final FirebaseFirestore _firestore;
 
@@ -14,6 +15,7 @@ class FirestoreSeeder {
   static const String colDietPatterns = 'diet_patterns';
   static const String colFoodItems = 'food_items';
   static const String colCuratedRecipes = 'curated_recipes';
+  static const String colOpenDietProfiles = 'open_diet_profiles';
 
   /// Seeds master collections only when `diet_patterns` is currently empty.
   Future<bool> seedIfNeeded() async {
@@ -24,9 +26,12 @@ class FirestoreSeeder {
     return true;
   }
 
-  /// Writes all master collections atomically in a single Firestore WriteBatch
-  /// (total writes = 7 + 6 + 7 + 42 + 5 = 67 ops, well under Firestore's 500-op limit).
+  /// Writes all master collections + 120 TKPI foods + 100 open diet profiles atomically
+  /// (total <= 287 ops, safely below Firestore's 500-op WriteBatch limit).
   Future<void> seedAll() async {
+    if (!OpenDatasetService.instance.isInitialized) {
+      await OpenDatasetService.instance.init();
+    }
     final batch = _firestore.batch();
 
     for (final c in MasterSeedData.healthConstraints) {
@@ -38,13 +43,19 @@ class FirestoreSeeder {
     for (final dp in MasterSeedData.dietPatterns) {
       batch.set(_firestore.collection(colDietPatterns).doc(dp.id), dp.toMap());
     }
-    for (final food in MasterSeedData.foodItems) {
+    for (final food in OpenDatasetService.instance.allFoods) {
       batch.set(_firestore.collection(colFoodItems).doc(food.id), food.toMap());
     }
     for (final recipe in MasterSeedData.curatedRecipes) {
       batch.set(
         _firestore.collection(colCuratedRecipes).doc(recipe.id),
         recipe.toMap(),
+      );
+    }
+    for (final profile in OpenDatasetService.instance.profiles) {
+      batch.set(
+        _firestore.collection(colOpenDietProfiles).doc(profile.patientId),
+        profile.toMap(),
       );
     }
 
